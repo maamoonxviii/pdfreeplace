@@ -1,0 +1,18 @@
+[package]
+name = "pdfedit"
+description = "The editing engine: reads text with its exact positions and fonts, and changes it in place"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lopdf = { workspace = true }
+phf = { workspace = true }
+hayro-cmap = { workspace = true }
+skrifa = { workspace = true }
+read-fonts = { workspace = true }
+write-fonts = { workspace = true }
+fancy-regex = { workspace = true }
+unicode-normalization = { workspace = true }
+getrandom = "0.4"

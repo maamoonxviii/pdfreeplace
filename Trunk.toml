@@ -1,0 +1,5 @@
+[build]
+target = "index.html"
+dist = "dist"
+# relative URLs: the page works from any address or folder
+public_url = "./"

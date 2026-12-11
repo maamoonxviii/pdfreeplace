@@ -1,0 +1,25 @@
+[package]
+name = "worker"
+description = "The engine, running in a Web Worker: owns open documents, answers the interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "worker"
+path = "src/main.rs"
+
+[dependencies]
+protocol = { workspace = true }
+render = { workspace = true }
+pdfedit = { workspace = true }
+check = { path = "../check" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# lopdf's encryption needs random bytes: the browser's crypto supplies them
+getrandom = { version = "0.4", features = ["wasm_js"] }
+wasm-bindgen = { workspace = true }
+js-sys = { workspace = true }
+console_error_panic_hook = { workspace = true }
+web-sys = { workspace = true, features = ["DedicatedWorkerGlobalScope", "MessageEvent", "console"] }

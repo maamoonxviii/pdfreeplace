@@ -1,0 +1,25 @@
+[package]
+name = "ui"
+description = "The interface (Leptos, client-side): talks to the engine worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "app"
+path = "src/main.rs"
+
+[dependencies]
+protocol = { workspace = true }
+leptos = { version = "0.8", default-features = false, features = ["csr"] }
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+js-sys = { workspace = true }
+console_error_panic_hook = { workspace = true }
+futures-channel = "0.3"
+web-sys = { workspace = true, features = [
+  "Worker", "WorkerOptions", "Event", "WorkerType", "MessageEvent", "Window", "Location",
+  "HtmlCanvasElement", "CanvasRenderingContext2d", "ImageData",
+  "HtmlInputElement", "DomRect", "PointerEvent", "MouseEvent", "Element", "IntersectionObserver", "IntersectionObserverEntry", "IntersectionObserverInit", "File", "FileList", "Blob", "DragEvent", "DataTransfer", "Storage", "Document", "HtmlElement",
+] }

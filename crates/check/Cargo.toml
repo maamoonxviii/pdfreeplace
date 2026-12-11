@@ -1,0 +1,12 @@
+[package]
+name = "check"
+description = "Independent verification: reads and draws the result with hayro (not the engine) and compares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hayro = { workspace = true }
+pdfedit = { workspace = true }
+lopdf = { workspace = true }

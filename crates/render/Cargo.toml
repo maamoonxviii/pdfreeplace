@@ -1,0 +1,10 @@
+[package]
+name = "render"
+description = "Drawing pages (hayro): what the viewer shows and what the checker compares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hayro = { workspace = true }

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pdfreeplace — change text in a PDF, privately</title>
+  <meta name="description" content="Free, open-source PDF text replacement and editor. Runs entirely in your browser: files never leave your device." />
+  <base data-trunk-public-url />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link data-trunk rel="copy-file" href="assets/icon.svg" />
+  <link data-trunk rel="copy-file" href="assets/icon.png" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');</script>
+  <link data-trunk rel="copy-dir" href="assets/fonts" />
+  <link data-trunk rel="css" href="style.css" />
+  <link data-trunk rel="copy-file" href="licenses.txt" />
+  <link data-trunk rel="rust" href="crates/ui/Cargo.toml" data-bin="app" data-type="main" data-wasm-opt="z" />
+  <link data-trunk rel="rust" href="crates/worker/Cargo.toml" data-bin="worker" data-type="worker" data-loader-shim data-bindgen-target="web" data-wasm-opt="z" />
+</head>
+<body></body>
+</html>

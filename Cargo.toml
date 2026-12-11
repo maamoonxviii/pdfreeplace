@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+protocol = { path = "crates/protocol" }
+render = { path = "crates/render" }
+pdfedit = { path = "crates/pdfedit" }
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+hayro = "0.10"
+hayro-cmap = "0.1"
+lopdf = { version = "0.48", default-features = false }
+phf = { version = "0.14", features = ["macros"] }
+skrifa = "0.50"
+read-fonts = "0.47"
+write-fonts = { version = "0.56", features = ["read"] }
+fancy-regex = "0.21"
+unicode-normalization = "0.1"
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+console_error_panic_hook = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+
+# the engine is maths-heavy: keep it fast even in debug builds
+[profile.dev.package."*"]
+opt-level = 2

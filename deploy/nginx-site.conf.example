@@ -1,0 +1,53 @@
+# Example nginx site for pdfreeplace: a plain static site (dist).
+# Nothing is sent to the server but requests for these files, so it needs
+# no backend, no uploads and no storage. Not installed anywhere yet.
+#
+# Before use: replace pdf.example.com, get a certificate (certbot --nginx),
+# copy dist to /var/www/pdf-editor, and write the policy snippet:
+#   python3 deploy/csp.py /var/www/pdf-editor --nginx > /etc/nginx/snippets/pdf-editor-csp.conf
+# (again after every new build: the page's loader script changes).
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name pdf.example.com;
+
+    root /var/www/pdf-editor;
+    index index.html;
+
+    # no uploads ever reach the server
+    client_max_body_size 1k;
+
+    # the build ships .gz copies next to each file
+    gzip_static on;
+    types { application/wasm wasm; font/woff2 woff2; }
+
+    # headers for every response (repeated in each location that adds its own)
+    include /etc/nginx/snippets/pdf-editor-headers.conf;
+
+    # file names with a content hash never change
+    location ~* "-[0-9a-f]{16}(_bg)?\.(js|wasm|css)$" {
+        include /etc/nginx/snippets/pdf-editor-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+    location /fonts/ {
+        include /etc/nginx/snippets/pdf-editor-headers.conf;
+        add_header Cache-Control "public, max-age=2592000" always;
+        try_files $uri =404;
+    }
+    # the page, the worker and its loader: always asked again
+    location / {
+        include /etc/nginx/snippets/pdf-editor-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ =404;
+    }
+}
+
+# /etc/nginx/snippets/pdf-editor-headers.conf:
+#   add_header X-Content-Type-Options "nosniff" always;
+#   add_header Referrer-Policy "no-referrer" always;
+#   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+#   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+#   add_header Cross-Origin-Opener-Policy "same-origin" always;
+#   include /etc/nginx/snippets/pdf-editor-csp.conf;

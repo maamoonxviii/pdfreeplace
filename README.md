@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <b><a href="https://maamoonmara.com/pdf/">Try it: maamoonmara.com/pdf</a></b>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/replace.png" alt="pdfreeplace showing a corrected PDF before and after, with every change marked">
 </p>
 
@@ -81,7 +85,7 @@ substituting a similar one.
 
 ## Run it yourself
 
-You need [Rust](https://rustup.rs) with the WebAssembly target, and
+Use it at [maamoonmara.com/pdf](https://maamoonmara.com/pdf/), or build and host your own copy. You need [Rust](https://rustup.rs) with the WebAssembly target, and
 [Trunk](https://trunkrs.dev):
 
 ```sh

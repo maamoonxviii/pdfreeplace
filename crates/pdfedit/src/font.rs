@@ -267,10 +267,15 @@ pub struct ToUnicode {
 }
 
 pub fn parse_to_unicode(data: &[u8]) -> ToUnicode {
+    // A hostile file could ask for huge texts repeated over huge ranges: real
+    // entries are a few UTF-16 units, and a font maps far fewer codes than this.
+    const MAX_DST: usize = 512;
+    const MAX_ENTRIES: usize = 1 << 20;
     let toks = tokens(data);
     let mut out = ToUnicode::default();
+    let mut budget = MAX_ENTRIES;
     let mut i = 0;
-    while i < toks.len() {
+    while i < toks.len() && budget > 0 {
         match &toks[i] {
             Tok::Kw(k) if k == "begincodespacerange" => {
                 i += 1;
@@ -289,7 +294,10 @@ pub fn parse_to_unicode(data: &[u8]) -> ToUnicode {
                 while i + 1 < toks.len() {
                     match (&toks[i], &toks[i + 1]) {
                         (Tok::Hex(src), Tok::Hex(dst)) => {
-                            out.map.insert(be(src), utf16(dst));
+                            if dst.len() <= MAX_DST && budget > 0 {
+                                out.map.insert(be(src), utf16(dst));
+                                budget -= 1;
+                            }
                             i += 2;
                         }
                         (Tok::Hex(src), Tok::Name(n)) => {
@@ -312,12 +320,17 @@ pub fn parse_to_unicode(data: &[u8]) -> ToUnicode {
                         continue;
                     }
                     match &toks[i + 2] {
+                        Tok::Hex(dst) if dst.len() > MAX_DST => i += 3,
                         Tok::Hex(dst) => {
                             let mut units: Vec<u16> = dst
                                 .chunks(2)
                                 .map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))
                                 .collect();
                             for code in lo..=hi {
+                                if budget == 0 {
+                                    break;
+                                }
+                                budget -= 1;
                                 out.map.insert(code, String::from_utf16_lossy(&units));
                                 if let Some(last) = units.last_mut() {
                                     *last = last.wrapping_add(1);
@@ -330,8 +343,9 @@ pub fn parse_to_unicode(data: &[u8]) -> ToUnicode {
                             let mut code = lo;
                             while j < toks.len() && toks[j] != Tok::Close {
                                 if let Tok::Hex(d) = &toks[j] {
-                                    if code <= hi {
+                                    if code <= hi && d.len() <= MAX_DST && budget > 0 {
                                         out.map.insert(code, utf16(d));
+                                        budget -= 1;
                                     }
                                     code += 1;
                                 }
@@ -994,6 +1008,21 @@ impl Font {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn to_unicode_ignores_hostile_sizes() {
+        // a 2 KB text over a 65,536-code range, many times over: skipped, not 8 GB
+        let big = "41".repeat(1024);
+        let mut cm = String::from("1 beginbfrange ");
+        for n in 0..64u32 {
+            cm += &format!("<{:04X}0000> <{:04X}FFFF> <{big}> ", n, n);
+        }
+        cm += "endbfrange 1 beginbfchar <01> <0041> endbfchar 1 beginbfrange <0000> <FFFF> <0042> endbfrange";
+        let t = parse_to_unicode(cm.as_bytes());
+        assert_eq!(t.map.get(&0).map(String::as_str), Some("B")); // the normal entries after them still count
+        assert_eq!(t.map.get(&1).map(String::as_str), Some("C"));
+        assert!(t.map.len() <= 1 << 20);
+    }
 
     #[test]
     fn to_unicode_ranges_and_chars() {
